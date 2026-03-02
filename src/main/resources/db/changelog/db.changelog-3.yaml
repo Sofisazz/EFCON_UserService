@@ -19,5 +19,5 @@ databaseChangeLog:
             baseTableName: user_unfavorite_foods
             baseColumnNames: user_id
             referencedTableName: users
-            referencedColumnNames: user_id
+            referencedColumnNames: id
             constraintName: user_unfavorite_foods_users_fk

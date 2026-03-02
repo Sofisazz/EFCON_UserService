@@ -1,38 +1,39 @@
 package com.example.userservice.controller;
 
-import com.example.userservice.entity.User;
+
+import com.example.userservice.dto.UserDto;
 import com.example.userservice.service.UserService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RequiredArgsConstructor
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/api/v1/users")
 public class UsersController {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
 
-    @GetMapping("/all")
-    public List<User> getAllUsers() {
+    @GetMapping()
+    public List<UserDto> getAllUsers() {
         return userService.findAllUsers();
     }
 
     @GetMapping("/{id}")
-    public User getUser(@PathVariable int id) {
+    public UserDto getUser(@PathVariable int id) {
         return userService.findUserById(id);
     }
 
-    @PostMapping("/new")
-    public User createUser(@Valid @RequestBody User user) {
-        return userService.createUser(user);
+    @PostMapping()
+    public UserDto createUser(@Valid @RequestBody UserDto userDto) {
+        return userService.createUser(userDto);
     }
 
-    @PutMapping("/change")
-    public User changeUser(@Valid @RequestBody User user) {
-        return userService.updateUser(user);
+    @PutMapping("/{id}")
+    public UserDto changeUser(@PathVariable int id, @Valid @RequestBody UserDto userDto) {
+        return userService.updateUser(id, userDto);
     }
 
     @DeleteMapping("/{id}")

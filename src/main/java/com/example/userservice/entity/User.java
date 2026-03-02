@@ -5,11 +5,15 @@ import com.example.userservice.enums.Genders;
 import com.example.userservice.enums.Goals;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
 import java.util.List;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "users")
 @SQLDelete(sql = "UPDATE users SET is_deleted = true WHERE user_id = ?")
@@ -17,7 +21,7 @@ import java.util.List;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int userId;
+    private int id;
 
     @NotBlank(message = "Имя обязательно")
     @Size(min = 2, max = 50, message = "Количество символов от 2 до 50")
@@ -41,7 +45,8 @@ public class User {
     private Integer age;
 
     @NotNull(message = "Рост обязателен")
-    @Min(value = 100, message = "Рост не может быть меньше 100 см")
+    @Min(value = 50, message = "Рост не может быть меньше 50 см")
+    @Max(value = 350, message = "Рост не может быть больше 350 см")
     @Column(nullable = false)
     private Integer height;
 
@@ -77,94 +82,4 @@ public class User {
 
     @Column(name = "is_deleted")
     private boolean isDeleted = false;
-
-    public int getUserId() {
-        return userId;
-    }
-
-    public String getName() { return name; }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public Integer getAge() {
-        return age;
-    }
-
-    public void setAge(Integer age) {
-        this.age = age;
-    }
-
-    public Integer getHeight() {
-        return height;
-    }
-
-    public void setHeight(Integer height) {
-        this.height = height;
-    }
-
-    public ActivityLevels getActivityLevel() {
-        return activityLevel;
-    }
-
-    public void setActivityLevel(ActivityLevels activityLevel) {
-        this.activityLevel = activityLevel;
-    }
-
-    public Genders getGender() {
-        return gender;
-    }
-
-    public void setGender(Genders gender) {
-        this.gender = gender;
-    }
-
-    public Goals getGoal() {
-        return goal;
-    }
-
-    public void setGoal(Goals goal) {
-        this.goal = goal;
-    }
-
-    public List<String> getAllergies() {
-        return allergies;
-    }
-
-    public void setAllergies(List<String> allergies) {
-        this.allergies = allergies;
-    }
-
-    public List<String> getUnfavoriteFoods() {
-        return unfavoriteFoods;
-    }
-
-    public void setUnfavoriteFoods(List<String> unfavoriteFoods) {
-        this.unfavoriteFoods = unfavoriteFoods;
-    }
-
-    public List<String> getFoodTriggers() {
-        return foodTriggers;
-    }
-
-    public void setFoodTriggers(List<String> foodTriggers) {
-        this.foodTriggers = foodTriggers;
-    }
 }
