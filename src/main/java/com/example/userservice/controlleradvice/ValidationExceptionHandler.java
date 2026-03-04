@@ -2,7 +2,7 @@ package com.example.userservice.controlleradvice;
 
 import com.example.userservice.exceptions.MissingUserException;
 import com.example.userservice.exceptions.ExistsUserException;
-import com.example.userservice.exceptions.UpdateUserException;
+import com.example.userservice.exceptions.SpecificationException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -59,8 +59,8 @@ public class ValidationExceptionHandler {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler(UpdateUserException.class)
-    public ResponseEntity<String> UpdateUserException(UpdateUserException ex) {
+    @ExceptionHandler(SpecificationException.class)
+    public ResponseEntity<String> NotFoundSpecificationException(SpecificationException ex) {
         return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 }

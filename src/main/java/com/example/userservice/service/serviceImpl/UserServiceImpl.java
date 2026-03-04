@@ -5,13 +5,18 @@ import com.example.userservice.dto.mapping.UserMapping;
 import com.example.userservice.entity.User;
 import com.example.userservice.exceptions.ExistsUserException;
 import com.example.userservice.exceptions.MissingUserException;
-import com.example.userservice.exceptions.UpdateUserException;
 import com.example.userservice.repository.UserRepository;
 import com.example.userservice.service.UserService;
+import com.example.userservice.specification.providers.UserSpecificationManager;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 @RequiredArgsConstructor
 @Service
@@ -19,10 +24,22 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapping userMapping;
+    private final UserSpecificationManager userSpecificationManager;
 
     @Override
-    public List<UserDto> findAllUsers() {
-        return userRepository.findAll().stream().map(userMapping::toDto).toList();
+    public Page<UserDto> findAllUsers(Map<String, String> criteria, Pageable pageable) {
+        criteria.remove("offset");
+        criteria.remove("limit");
+        criteria.remove("sortName");
+
+        Specification<User> spec = Specification.unrestricted();
+
+        for (Map.Entry<String, String> entry : criteria.entrySet()) {
+            Specification<User> sp = userSpecificationManager.get(entry.getKey(), List.of(entry.getValue().split(",")));
+            spec = spec.and(sp);
+        }
+
+        return userRepository.findAll(spec,pageable).map(userMapping::toDto);
     }
 
     @Override
@@ -31,20 +48,17 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new MissingUserException("Пользователя id " + id + " не существует"));
     }
 
+    @Transactional
     @Override
     public UserDto createUser (UserDto userDto) {
-        if(userRepository.existsByEmail(userDto.getEmail())) {
-            throw new ExistsUserException("Пользователь с email '" + userDto.getEmail() + "' существует", "Email");
-        }
-
-        if(userRepository.existsByPhone(userDto.getPhone())) {
-            throw new ExistsUserException("Пользователь с телефоном '" + userDto.getPhone() + "' существует", "Phone");
-        }
+        existUserByEmail(userDto.getEmail(), userDto.getId());
+        existUserByPhone(userDto.getPhone(), userDto.getId());
 
         User user = userMapping.toEntity(userDto);
         return userMapping.toDto(userRepository.save(user));
     }
 
+    @Transactional
     @Override
     public UserDto updateUser (int id, UserDto userDto) {
 
@@ -52,11 +66,12 @@ public class UserServiceImpl implements UserService {
 
         existUserByEmail(userDto.getEmail(), id);
         existUserByPhone(userDto.getPhone(), id);
-        User newUser = refreshUser(receivedUser, userDto);
+        userMapping.updateFromDto(userDto, receivedUser);
 
-        return userMapping.toDto(userRepository.save(newUser));
+        return userMapping.toDto(userRepository.save(receivedUser));
     }
 
+    @Transactional
     @Override
     public void deleteUserById (int id) {
         if(userRepository.existsById(id)) {
@@ -65,39 +80,19 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    private void existUserByEmail(String email, int id) {
-        if(userRepository.existsByEmail(email)) {
-            User existingUserWithEmail = userRepository.findByEmail(email).orElseThrow();
-
-            if(existingUserWithEmail.getId() != id) {
-                throw new UpdateUserException("Пользователь с email '" + email + "' существует");
+    private void existUserByEmail(String email, Integer id) {
+        userRepository.findByEmail(email).ifPresent(user -> {
+            if (id == null || user.getId() != id) {
+                throw new ExistsUserException("Пользователь с email '" + email + "' существует", "Email");
             }
-        }
+        });
     }
 
-    private void existUserByPhone(String phone, int id) {
-        if(userRepository.existsByPhone(phone)) {
-            User existingUserWithPhone = userRepository.findByPhone(phone).orElseThrow();
-
-            if(existingUserWithPhone.getId() != id) {
-                throw new UpdateUserException("Пользователь с телефоном '" + phone + "' существует");
-            }
-        }
-    }
-
-    private User refreshUser(User user, UserDto userDto){
-        user.setName(userDto.getName());
-        user.setEmail(userDto.getEmail());
-        user.setPhone(userDto.getPhone());
-        user.setAge(userDto.getAge());
-        user.setHeight(userDto.getHeight());
-        user.setGender(userDto.getGender());
-        user.setActivityLevel(userDto.getActivityLevel());
-        user.setGoal(userDto.getGoal());
-        user.setAllergies(userDto.getAllergies());
-        user.setUnfavoriteFoods(userDto.getUnfavoriteFoods());
-        user.setFoodTriggers(userDto.getFoodTriggers());
-
-        return user;
+    private void existUserByPhone(String phone, Integer id) {
+        userRepository.findByPhone(phone).ifPresent(user -> {
+                    if (id == null || user.getId() != id) {
+                        throw new ExistsUserException("Пользователь с телефоном '" + phone + "' существует", "Phone");
+                    }
+        });
     }
 }

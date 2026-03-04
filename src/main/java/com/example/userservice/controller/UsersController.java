@@ -1,13 +1,17 @@
 package com.example.userservice.controller;
 
-
 import com.example.userservice.dto.UserDto;
 import com.example.userservice.service.UserService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
+import java.util.Map;
 
 @RequiredArgsConstructor
 @RestController
@@ -17,8 +21,11 @@ public class UsersController {
     private final UserService userService;
 
     @GetMapping()
-    public List<UserDto> getAllUsers() {
-        return userService.findAllUsers();
+    public Page<UserDto> getAllUsers(@RequestParam(required = false)  Map<String,String> criteria,
+                                     @RequestParam(value = "offset", defaultValue = "0") @Min(0) Integer offset,
+                                     @RequestParam(value = "limit", defaultValue = "10") @Min(1) @Max(100) Integer limit,
+                                     @RequestParam(value = "sortName", defaultValue = "name") String  sortName) {
+        return userService.findAllUsers(criteria, PageRequest.of(offset, limit, Sort.by(sortName)));
     }
 
     @GetMapping("/{id}")
