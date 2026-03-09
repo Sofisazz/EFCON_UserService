@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-table-user-allergies
+      author: Sof
+      comment: second liquibase migration
+      changes:
+        - createTable:
+            tableName: user_allergies
+            columns:
+              - column:
+                  name: user_id
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: allergy
+                  type: varchar(100)
+        - addForeignKeyConstraint:
+            baseTableName: user_allergies
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: user_allergies_users_fk

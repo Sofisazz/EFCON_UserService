@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-table-user-unfavorite-foods
+      author: Sof
+      comment: third liquibase migration
+      changes:
+        - createTable:
+            tableName: user_unfavorite_foods
+            columns:
+              - column:
+                  name: user_id
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unfavorite_food
+                  type: varchar(100)
+        - addForeignKeyConstraint:
+            baseTableName: user_unfavorite_foods
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: user_unfavorite_foods_users_fk

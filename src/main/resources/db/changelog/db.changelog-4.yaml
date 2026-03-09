@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-table-user-food-triggers
+      author: Sof
+      comment: fourth liquibase migration
+      changes:
+        - createTable:
+            tableName: user_food_triggers
+            columns:
+              - column:
+                  name: user_id
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: food_trigger
+                  type: varchar(100)
+        - addForeignKeyConstraint:
+            baseTableName: user_food_triggers
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: user_food_triggers_users_fk

@@ -1,0 +1,62 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-table-user
+      author: Sof
+      comment: first liquibase migration
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(100)
+                  constraints:
+                    unique: true
+              - column:
+                  name: phone
+                  type: varchar(10)
+                  constraints:
+                    unique: true
+              - column:
+                  name: age
+                  type: int
+                  constraints:
+                    nullable: false
+                    checkConstraint: age > 12, age < 120
+              - column:
+                  name: height
+                  type: int
+                  constraints:
+                    nullable: false
+                    checkConstraint: height > 100
+              - column:
+                  name: gender
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: activity_level
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: goal
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_deleted
+                  type: boolean
+                  defaultValueBoolean: false
