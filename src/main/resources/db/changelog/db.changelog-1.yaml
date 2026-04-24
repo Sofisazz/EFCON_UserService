@@ -40,7 +40,13 @@ databaseChangeLog:
                   type: int
                   constraints:
                     nullable: false
-                    checkConstraint: height > 100
+                    checkConstraint: height > 100, height < 350
+              - column:
+                  name: weight
+                  type: int
+                  constraints:
+                    nullable: false
+                    checkConstraint: weight > 30, weight < 500
               - column:
                   name: gender
                   type: varchar(10)

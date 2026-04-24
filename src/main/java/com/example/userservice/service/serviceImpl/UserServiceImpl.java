@@ -1,7 +1,9 @@
 package com.example.userservice.service.serviceImpl;
 
 import com.example.userservice.dto.UserDto;
+import com.example.userservice.dto.UserRestrictionsDto;
 import com.example.userservice.dto.mapping.UserMapping;
+import com.example.userservice.dto.mapping.UserRestrictionsMapper;
 import com.example.userservice.entity.User;
 import com.example.userservice.exceptions.ExistsUserException;
 import com.example.userservice.exceptions.MissingUserException;
@@ -24,6 +26,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapping userMapping;
+    private final UserRestrictionsMapper userRestrictionsMapper;
     private final UserSpecificationManager userSpecificationManager;
 
     @Override
@@ -77,6 +80,19 @@ public class UserServiceImpl implements UserService {
         if(userRepository.existsById(id)) {
             userRepository.deleteById(id);
         } else throw new MissingUserException("Пользователя id: " + id + " не существует");
+    }
+
+    @Override
+    public UserRestrictionsDto findUserRestrictions(int id) {
+        User receivedUser = userRepository.findById(id)
+                .orElseThrow(() -> new MissingUserException("Пользователя id " + id + " не существует"));
+
+        return userRestrictionsMapper.toDto(receivedUser);
+    }
+
+    @Override
+    public boolean checkUserExists(int id) {
+        return userRepository.existsById(id);
     }
 
 

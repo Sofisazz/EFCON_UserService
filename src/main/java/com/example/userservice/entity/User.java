@@ -16,7 +16,7 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "users")
-@SQLDelete(sql = "UPDATE users SET is_deleted = true WHERE user_id = ?")
+@SQLDelete(sql = "UPDATE users SET is_deleted = true WHERE id = ?")
 @SQLRestriction("is_deleted = false")
 public class User {
     @Id
@@ -27,6 +27,7 @@ public class User {
     @Size(min = 2, max = 50, message = "Количество символов от 2 до 50")
     @Column(nullable = false, length = 50)
     private String name;
+
 
     @NotBlank(message = "Email обязателен")
     @Email(message = "Некорректный формат email")
@@ -49,6 +50,12 @@ public class User {
     @Max(value = 350, message = "Рост не может быть больше 350 см")
     @Column(nullable = false)
     private Integer height;
+
+    @NotNull(message = "Вес обязателен")
+    @Min(value = 30, message = "Вес не может быть меньше 30 кг")
+    @Max(value = 500, message = "Вес не может быть больше 500 кг")
+    @Column(nullable = false)
+    private Integer weight;
 
     @NotNull(message = "Гендер обязателен")
     @Enumerated(EnumType.STRING)

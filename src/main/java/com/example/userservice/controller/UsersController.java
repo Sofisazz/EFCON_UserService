@@ -1,6 +1,7 @@
 package com.example.userservice.controller;
 
 import com.example.userservice.dto.UserDto;
+import com.example.userservice.dto.UserRestrictionsDto;
 import com.example.userservice.service.UserService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -46,5 +47,19 @@ public class UsersController {
     @DeleteMapping("/{id}")
     public void deleteUser(@PathVariable int id)  {
         userService.deleteUserById(id);
+    }
+
+
+
+    //Feign
+
+    @GetMapping("/{id}/restrictions")
+    public UserRestrictionsDto getUserRestrictions(@PathVariable int id) {
+        return userService.findUserRestrictions(id);
+    }
+
+    @GetMapping("/{id}/exists")
+    public boolean checkUserExists(@PathVariable int id) {
+        return userService.checkUserExists(id);
     }
 }
