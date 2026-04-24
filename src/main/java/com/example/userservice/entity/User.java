@@ -35,7 +35,7 @@ public class User {
     private String email;
 
     @NotBlank(message = "Телефон обязателен")
-    @Size(min = 2, max = 15, message = "Количество символов от 2 до 15")
+    @Size(min = 5, max = 15, message = "Количество символов от 2 до 15")
     @Column(unique = true, length = 15)
     private String phone;
 
@@ -55,7 +55,7 @@ public class User {
     @Min(value = 30, message = "Вес не может быть меньше 30 кг")
     @Max(value = 500, message = "Вес не может быть больше 500 кг")
     @Column(nullable = false)
-    private Integer weight;
+    private double weight;
 
     @NotNull(message = "Гендер обязателен")
     @Enumerated(EnumType.STRING)
