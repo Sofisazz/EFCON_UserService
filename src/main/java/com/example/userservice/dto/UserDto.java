@@ -16,7 +16,7 @@ public class UserDto {
     private String phone;
     private Integer age;
     private Integer height;
-    private Integer weight;
+    private double weight;
     private Genders gender;
     private ActivityLevels activityLevel;
     private Goals goal;

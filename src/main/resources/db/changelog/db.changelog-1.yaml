@@ -43,7 +43,7 @@ databaseChangeLog:
                     checkConstraint: height > 100, height < 350
               - column:
                   name: weight
-                  type: int
+                  type: decimal(10, 2)
                   constraints:
                     nullable: false
                     checkConstraint: weight > 30, weight < 500
